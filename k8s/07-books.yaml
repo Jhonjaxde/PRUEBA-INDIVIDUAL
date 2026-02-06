@@ -1,0 +1,59 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: books
+  namespace: bookstore
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8030
+    targetPort: 8030
+  selector:
+    app: books
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: books
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: books
+  template:
+    metadata:
+      labels:
+        app: books
+    spec:
+      containers:
+      - name: books
+        image: jjarteaga/app-books:latest
+        ports:
+        - containerPort: 8030
+        env:
+        - name: QUARKUS_DATASOURCE_JDBC_URL
+          value: jdbc:postgresql://dbserver:5432/distribuida
+        - name: QUARKUS_DATASOURCE_USERNAME
+          value: postgres
+        - name: QUARKUS_DATASOURCE_PASSWORD
+          value: jhonuce
+        - name: QUARKUS_HTTP_PORT
+          value: "8030"
+        - name: CONSUL_HOST
+          value: consul
+        - name: CONSUL_PORT
+          value: "8500"
+        livenessProbe:
+          httpGet:
+            path: /ping
+            port: 8030
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ping
+            port: 8030
+          initialDelaySeconds: 10
+          periodSeconds: 5

@@ -1,0 +1,49 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-react
+  namespace: bookstore
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 80
+    targetPort: 80
+  selector:
+    app: web-react
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-react
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web-react
+  template:
+    metadata:
+      labels:
+        app: web-react
+    spec:
+      containers:
+      - name: web-react
+        image: jjarteaga/app-web-react:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: VITE_API_URL
+          value: http://proxy:8080
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5

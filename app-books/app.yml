@@ -1,0 +1,20 @@
+http:
+  routers:
+    route-app-books:
+      entryPoints:
+        - http
+      rule: PathPrefix(`/`)
+      service: service-app-books
+    middlewares:
+        - authors-stripprefix
+  services:
+    service-app-authors:
+      loadBalancer:
+        servers:
+          - url: "http://app-authors:8070"
+          - url: "http://app-authors:8071"
+    middlewares:
+      authors-stripprefix:
+        stripPrefix:
+          prefixes:
+            - /app-authors
